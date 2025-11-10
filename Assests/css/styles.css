@@ -1,0 +1,19 @@
+/* Custom CSS for the main layout */
+body {
+    background-color: #f3f4f6; 
+}
+
+/* Import Google Font - Inter for a modern look */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+
+/* Unique style for the large, faded quote mark on OnboardingScreen2.html */
+.custom-quote-mark {
+    position: absolute;
+    top: -20px; 
+    left: 20px; 
+    font-size: 200px; 
+    z-index: 0; 
+    line-height: 0.5; 
+    opacity: 0.15; 
+}

@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Custom Meal Plan</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="./Assests/js/tailwind_config.js"></script> 
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Core Styling */
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+        .max-w-sm { max-width: 420px; } 
+
+        /* Custom Colors */
+        .bg-active { background-color: #F97316; } /* app-orange */
+        .text-active { color: #F97316; } /* app-orange */
+        .bg-plan { background-color: #4F46E5; } /* app-purple */
+        .hover\:bg-plan-dark:hover { background-color: #4338CA; }
+        .bg-checkout { background-color: #EF4444; } /* Red for Pay */
+        .hover\:bg-checkout-dark:hover { background-color: #DC2626; }
+    </style>
+</head>
+<body class="flex justify-center bg-gray-100 font-sans min-h-screen">
+
+    <div class="main-container bg-white flex flex-col w-full max-w-sm min-h-screen relative overflow-hidden shadow-2xl">
+
+        <div id="header-bar" class="fixed top-0 z-20 w-full max-w-sm bg-white p-4 flex justify-between items-center shadow-md">
+            <button onclick="goBack()" class="text-gray-700">
+                <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
+            </button>
+            <h1 id="header-title" class="text-xl font-bold text-primary-dark">Custom Meal Plan</h1>
+            <div class="w-6"></div> 
+        </div>
+
+        <div id="main-content" class="pt-16 pb-20 flex-grow overflow-y-auto scrollbar-hide p-4">
+            </div>
+
+        <div id="bottom-bar" class="fixed bottom-0 z-20 w-full max-w-sm p-4 bg-white border-t border-gray-200 shadow-2xl">
+            </div>
+
+    </div>
+
+    <div id="meal-modal" class="fixed inset-0 z-50 hidden bg-black bg-opacity-50 flex flex-col items-center">
+        <div class="w-full max-w-sm h-full flex flex-col bg-white overflow-hidden">
+            
+            <div class="p-4 flex items-center shadow-md sticky top-0 bg-white">
+                <button onclick="closeMealModal()" class="text-gray-700 mr-4">
+                    <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
+                </button>
+                <div class="relative w-full">
+                    <input id="meal-search" type="text" placeholder="Search Meal/Recipe..."
+                        class="w-full py-2 pl-10 pr-4 bg-gray-100 rounded-xl border border-gray-300 text-gray-800 focus:ring-active focus:border-active">
+                    <svg class="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                </div>
+            </div>
+
+            <div class="flex space-x-2 overflow-x-auto p-4 flex-shrink-0 scrollbar-hide">
+                <span class="px-3 py-1 bg-gray-200 text-gray-700 rounded-full text-sm font-semibold whitespace-nowrap">Protein</span>
+                <span class="px-3 py-1 bg-gray-200 text-gray-700 rounded-full text-sm font-semibold whitespace-nowrap">Carbs</span>
+                <span class="px-3 py-1 bg-gray-200 text-gray-700 rounded-full text-sm font-semibold whitespace-nowrap">Snacks</span>
+                <span class="px-3 py-1 bg-gray-200 text-gray-700 rounded-full text-sm font-semibold whitespace-nowrap">High Fiber</span>
+            </div>
+
+            <div class="flex-grow overflow-y-auto scrollbar-hide p-4">
+                <h2 class="text-xl font-bold text-primary-dark mb-4">Products you may like</h2>
+                <div id="meal-cards-container" class="grid grid-cols-2 gap-4">
+                    </div>
+            </div>
+
+            <div class="flex-shrink-0 p-4 bg-white border-t border-gray-200 shadow-xl">
+                <button id="add-meal-button" onclick="addSelectedMealToPlan()" disabled
+                    class="w-full py-3 px-4 rounded-xl bg-active text-white font-bold text-lg opacity-50 cursor-not-allowed transition duration-150">
+                    Add <span id="meal-count">0</span> product
+                </button>
+            </div>
+        </div>
+    </div>
+    
+   <script>
+        // --- Core Application State ---
+        let currentState = 'plan_setup'; // 'plan_setup', 'meal_modal', 'checkout'
+        let planDuration = 3; // 3 or 7
+        let selectedMealSlot = null; // { dayIndex, slotKey }
+        let mealPlanData = initializeMealPlan(3);
+        const checkoutAmount = 4500; // Static amount for checkout
+
+        // Dummy meal data for the modal - UPDATED with corresponding image file names
+        const dummyMeals = [
+            // Mapped to your file structure
+            { id: 1, name: "Eggs", tag: "Protein", time: "10m", image: "boiledegg.png" },
+            { id: 2, name: "Chicken", tag: "Protein", time: "30m", image: "chicken.png" },
+            { id: 3, name: "Chickpeas Boiled", tag: "Carbs", time: "5m", image: "sprouts.png" },
+            { id: 4, name: "Boiled Peanuts", tag: "Snack", time: "5m", image: "image3.png" }, // Assuming image3.png is Boiled Peanuts
+            { id: 5, name: "Peanut Butter", tag: "Snack", time: "2m", image: "Peanut_butter.png" },
+            { id: 6, name: "Brown Bread", tag: "Carbs", time: "5m", image: "Brown Bread.png" },
+            
+            // Remaining meals not displayed but kept for completeness
+            { id: 7, name: "Brown Rice", tag: "Carbs", time: "20m", image: "Brown Rice.png" },
+            { id: 8, name: "Dates", tag: "High Fiber", time: "1m", image: "Dates.png" },
+            { id: 9, name: "Sprouts", tag: "High Fiber", time: "15m", image: "sprouts.png" },
+            { id: 10, name: "All Types of Sprouts", tag: "High Fiber", time: "15m", image: "sprouts.png" },
+        ];
+        
+        // Trimming the dummy meals to the first 6 for consistency with the layout
+        const displayedDummyMeals = dummyMeals.slice(0, 6);
+
+
+        function initializeMealPlan(days) {
+            const data = [];
+            for (let i = 0; i < days; i++) {
+                data.push({
+                    day: i + 1,
+                    'Pre-Workout': null,
+                    'Post-Workout': null
+                });
+            }
+            return data;
+        }
+
+        // --- Navigation and State Management ---
+
+        function goBack() {
+            if (currentState === 'meal_modal') {
+                closeMealModal();
+            } else if (currentState === 'checkout') {
+                currentState = 'plan_setup';
+                render();
+            } else if (currentState === 'plan_setup') {
+                // Navigate back to home page (or close app)
+                window.location.href = './home.html';
+            }
+        }
+
+        function render() {
+            const content = document.getElementById('main-content');
+            const header = document.getElementById('header-bar');
+            const bottom = document.getElementById('bottom-bar');
+            
+            content.innerHTML = '';
+            bottom.innerHTML = '';
+
+            if (currentState === 'plan_setup') {
+                header.classList.remove('bg-gray-900', 'text-white');
+                header.classList.add('bg-white', 'text-primary-dark', 'shadow-md');
+                document.getElementById('header-title').textContent = 'Custom Meal Plan';
+                content.classList.remove('p-0');
+                content.classList.add('p-4');
+
+                renderPlanSetup(content, bottom);
+            } else if (currentState === 'checkout') {
+                header.classList.remove('bg-white', 'shadow-md');
+                header.classList.add('bg-gray-100', 'shadow-none');
+                document.getElementById('header-title').textContent = 'Checkout';
+                content.classList.remove('p-4');
+                content.classList.add('p-0');
+
+                renderCheckout(content, bottom);
+            }
+        }
+
+        // --- State 1: Plan Setup Renderer ---
+
+        function setPlanDuration(duration) {
+            if (planDuration !== duration) {
+                planDuration = duration;
+                mealPlanData = initializeMealPlan(duration);
+                render();
+            }
+        }
+
+        function renderPlanSetup(content, bottom) {
+            let html = `
+                <div class="mb-6">
+                    <h2 class="text-xl font-bold text-primary-dark mb-3">Plan Duration:</h2>
+                    <div class="flex space-x-4">
+                        <button onclick="setPlanDuration(3)" class="px-6 py-2 rounded-full font-semibold ${planDuration === 3 ? 'bg-active text-white shadow-md' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}">3 Days</button>
+                        <button onclick="setPlanDuration(7)" class="px-6 py-2 rounded-full font-semibold ${planDuration === 7 ? 'bg-active text-white shadow-md' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}">7 Days</button>
+                    </div>
+                </div>
+                <h2 class="text-xl font-bold text-primary-dark mb-4">Customize Your Days</h2>
+                <div id="days-container">
+            `;
+
+            mealPlanData.forEach((day, dayIndex) => {
+                html += `
+                    <div class="mb-6 border-b border-gray-200 pb-4">
+                        <h3 class="text-lg font-bold text-primary-dark mb-3">Day ${day.day}</h3>
+                        ${renderMealSlot(dayIndex, 'Pre-Workout', day['Pre-Workout'])}
+                        ${renderMealSlot(dayIndex, 'Post-Workout', day['Post-Workout'])}
+                    </div>
+                `;
+            });
+            
+            html += `</div>`;
+            content.innerHTML = html;
+
+            // Render bottom button
+            bottom.innerHTML = `
+                <button onclick="goToCheckout()"
+                    class="w-full py-4 px-6 rounded-xl bg-plan text-white font-bold text-lg hover:bg-plan-dark transition duration-150 shadow-lg">
+                    Continue
+                </button>
+            `;
+        }
+
+        function renderMealSlot(dayIndex, slotKey, meal) {
+            if (meal) {
+                return `
+                    <div class="flex justify-between items-center py-2 px-3 mb-2 rounded-xl bg-gray-100 shadow-sm border border-gray-200">
+                        <div class="flex-grow">
+                            <p class="text-sm text-gray-500">${slotKey}:</p>
+                            <p class="text-base font-semibold text-primary-dark">${meal.name}</p>
+                        </div>
+                        <button onclick="removeMeal(${dayIndex}, '${slotKey}')" class="text-red-500 hover:text-red-700 p-2 ml-4">
+                            <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                        </button>
+                    </div>
+                `;
+            } else {
+                return `
+                    <div class="flex justify-between items-center py-2 mb-2">
+                        <p class="text-base font-medium text-primary-dark w-1/3">${slotKey}:</p>
+                        <button onclick="openMealModal(${dayIndex}, '${slotKey}')" class="px-4 py-2 bg-gray-100 text-gray-700 rounded-full font-medium flex items-center shadow-sm hover:bg-gray-200">
+                            Add Meal
+                            <svg class="w-4 h-4 ml-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" /></svg>
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        function removeMeal(dayIndex, slotKey) {
+            mealPlanData[dayIndex][slotKey] = null;
+            render();
+        }
+
+        // --- State 2: Meal Modal Logic ---
+
+        function openMealModal(dayIndex, slotKey) {
+            selectedMealSlot = { dayIndex, slotKey };
+            currentState = 'meal_modal';
+            document.getElementById('meal-modal').classList.remove('hidden');
+            document.querySelector('body').classList.add('overflow-hidden');
+            renderMealCards();
+            updateModalButton();
+        }
+
+        function closeMealModal() {
+            currentState = 'plan_setup';
+            selectedMealSlot = null;
+            document.getElementById('meal-modal').classList.add('hidden');
+            document.querySelector('body').classList.remove('overflow-hidden');
+            // Clear selections when closing
+            document.querySelectorAll('.meal-card-checkbox').forEach(cb => cb.checked = false);
+            render(); // Re-render plan setup page
+        }
+        
+        // FIX: Refactored to use robust layering for image/text overlay.
+        function renderMealCards() {
+            const container = document.getElementById('meal-cards-container');
+            container.innerHTML = displayedDummyMeals.map(meal => `
+                <div class="col-span-1 rounded-xl shadow-lg overflow-hidden relative h-48">
+                    <!-- Image (Base Layer) -->
+                    <img src="./Assests/images/${meal.image}" alt="${meal.name}" 
+                        class="w-full h-full object-cover"
+                        onerror="this.onerror=null; this.src='https://placehold.co/200x200/4F46E5/ffffff?text=No+Image';">
+                    
+                    <!-- Overlay for Contrast and Gradient -->
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div>
+                    
+                    <!-- Content Layer (Checkbox and Text) -->
+                    <div class="absolute inset-0 p-3 flex flex-col justify-between text-white">
+                        <div class="flex justify-end">
+                            <input type="checkbox" id="meal-${meal.id}" data-id="${meal.id}" data-name="${meal.name}" 
+                                class="meal-card-checkbox form-checkbox h-5 w-5 text-active rounded border-gray-600 bg-gray-800" 
+                                onchange="updateModalButton()">
+                        </div>
+                        
+                        <div class="flex flex-col">
+                            <h4 class="text-lg font-bold">${meal.name}</h4>
+                            <div class="flex justify-between text-xs text-gray-300">
+                                <span>${meal.tag}</span>
+                                <span>${meal.time}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateModalButton() {
+            const checkedMeals = document.querySelectorAll('.meal-card-checkbox:checked');
+            const button = document.getElementById('add-meal-button');
+            const countSpan = document.getElementById('meal-count');
+            
+            // This design seems to only allow adding ONE meal at a time to a specific slot
+            const isSingleMealSelected = checkedMeals.length === 1;
+
+            countSpan.textContent = checkedMeals.length;
+            
+            if (isSingleMealSelected) {
+                button.disabled = false;
+                button.classList.remove('opacity-50', 'cursor-not-allowed');
+            } else {
+                button.disabled = true;
+                button.classList.add('opacity-50', 'cursor-not-allowed');
+            }
+        }
+
+        function addSelectedMealToPlan() {
+            const checkedMeal = document.querySelector('.meal-card-checkbox:checked');
+            if (!checkedMeal) return;
+
+            const mealId = parseInt(checkedMeal.dataset.id);
+            
+            // Find the full meal object (includes image, tag, etc.)
+            const selectedMealObject = dummyMeals.find(meal => meal.id === mealId);
+
+            if (selectedMealSlot && selectedMealObject) {
+                const { dayIndex, slotKey } = selectedMealSlot;
+                
+                // FIX: Save the entire meal object to mealPlanData
+                mealPlanData[dayIndex][slotKey] = selectedMealObject;
+                
+                closeMealModal();
+            }
+        }
+
+        // --- State 3: Checkout Renderer ---
+
+        function goToCheckout() {
+            currentState = 'checkout';
+            render();
+        }
+
+        function renderCheckout(content, bottom) {
+            let totalMeals = mealPlanData.reduce((count, day) => {
+                if (day['Pre-Workout']) count++;
+                if (day['Post-Workout']) count++;
+                return count;
+            }, 0);
+
+            // Detailed Summary of the Plan - UPDATED TO LIST VIEW
+            let summaryHtml = mealPlanData.map((day, dayIndex) => {
+                let dayMeals = [];
+                // Check Pre-Workout slot
+                if (day['Pre-Workout']) {
+                    dayMeals.push(renderCheckoutMealCard(day['Pre-Workout'], 'Pre-Workout'));
+                }
+                // Check Post-Workout slot
+                if (day['Post-Workout']) {
+                    dayMeals.push(renderCheckoutMealCard(day['Post-Workout'], 'Post-Workout'));
+                }
+                
+                if (dayMeals.length === 0) return ''; // Skip days with no meals
+
+                return `
+                    <div class="mb-6">
+                        <h4 class="font-bold text-lg text-primary-dark mb-3">Day ${dayIndex + 1}</h4>
+                        <div class="space-y-3">
+                            ${dayMeals.join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            content.innerHTML = `
+                <div class="p-4">
+                    <h2 class="text-2xl font-extrabold text-primary-dark mb-4">Review & Pay</h2>
+                    
+                    <div class="p-5 bg-white rounded-xl shadow-lg border border-gray-200 mb-6">
+                        <h3 class="text-lg font-bold text-primary-dark mb-3">Order Summary</h3>
+                        <div class="space-y-2 text-sm">
+                            <div class="flex justify-between text-gray-700"><span>Plan Duration:</span> <span class="font-medium">${planDuration} Days</span></div>
+                            <div class="flex justify-between text-gray-700"><span>Total Meals:</span> <span class="font-medium">${totalMeals}</span></div>
+                            <div class="flex justify-between pt-2 border-t border-gray-300 font-bold text-lg"><span>Total Amount:</span> <span>₹${checkoutAmount.toFixed(2)}</span></div>
+                        </div>
+                    </div>
+
+                    <h3 class="text-xl font-bold text-primary-dark mb-4">Your Custom Plan Details</h3>
+                    <div class="bg-white p-4 rounded-xl shadow-lg border border-gray-200">
+                        ${summaryHtml}
+                    </div>
+
+                    <div class="p-5 bg-white rounded-xl shadow-lg border border-gray-200 mt-6">
+                        <h3 class="text-lg font-bold text-primary-dark mb-2">Delivery Address</h3>
+                        <p class="text-gray-600 text-sm">
+                            House No. 123, Fitness Street, Hyderabad, Telangana - 500081 
+                            <span class="text-active font-semibold">(Change)</span>
+                        </p>
+                    </div>
+                </div>
+            `;
+
+            // Render bottom button (Proceed to Pay)
+            bottom.innerHTML = `
+                <div class="flex justify-between items-center">
+                    <div class="flex flex-col">
+                        <span class="text-xs text-gray-500">Amount Payable</span>
+                        <span class="text-xl font-bold text-primary-dark">₹${checkoutAmount.toFixed(2)}</span>
+                    </div>
+                    <button onclick="alert('Proceeding to payment for ₹${checkoutAmount}')"
+                        class="w-2/3 py-3 px-4 rounded-full bg-checkout text-white font-bold text-lg hover:bg-checkout-dark transition duration-150 shadow-lg">
+                        Proceed to Pay
+                    </button>
+                </div>
+            `;
+        }
+        
+        // NEW helper function to render a single meal card in the Checkout list
+        function renderCheckoutMealCard(meal, slotKey) {
+            return `
+                <div class="flex items-center space-x-3 p-2 bg-gray-50 rounded-lg border border-gray-200">
+                    <!-- Meal Image -->
+                    <img src="./Assests/images/${meal.image}" alt="${meal.name}" 
+                        class="w-12 h-12 object-cover rounded-md flex-shrink-0"
+                        onerror="this.onerror=null; this.src='https://placehold.co/50x50/F97316/ffffff?text=M';">
+
+                    <!-- Meal Details -->
+                    <div class="flex-grow">
+                        <p class="font-semibold text-sm text-gray-800">${meal.name}</p>
+                        <p class="text-xs text-active font-medium">${slotKey}</p>
+                    </div>
+
+                    <!-- Checkmark (Static confirmation) -->
+                    <svg class="w-5 h-5 text-green-500 flex-shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                    </svg>
+                </div>
+            `;
+        }
+
+        // --- Initialization ---
+
+        document.addEventListener('DOMContentLoaded', () => {
+            render();
+            // Simple JS for Image Modal Carousel
+            document.getElementById('meal-modal').addEventListener('scroll', () => {
+                // Logic to update carousel indicators (not fully built for simplicity, but reserved)
+            });
+        });
+        
+        // --- Dummy image paths for dynamic cards ---
+        // Pre-caching image paths for the dummy data
+        displayedDummyMeals.forEach(meal => {
+            const img = new Image();
+            img.src = `./Assests/images/${meal.image}`;
+        });
+        
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order History - GymBite</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Custom Tailwind Configuration for consistent colors
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'app-purple': '#4F46E5', // Indigo-600
+                        'app-orange': '#F97316', // Orange-500
+                        'primary-dark': '#1F2937', // Gray-800
+                        'soft-gray': '#F3F4F6', // Gray-100
+                        'success-green': '#10B981', // Emerald-500
+                    },
+                },
+                fontFamily: {
+                    sans: ['Inter', 'sans-serif'],
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body class="flex justify-center bg-gray-100 font-sans">
+    <div class="main-container shadow-2xl bg-white flex flex-col min-h-screen w-full max-w-sm">
+
+        <div class="sticky top-0 z-10 bg-white border-b border-gray-200">
+            <div class="flex items-center p-4">
+                <svg onclick="window.location.href='profile.html'" class="w-6 h-6 text-gray-500 cursor-pointer mr-4 hover:text-app-purple" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                <h1 class="text-2xl font-bold text-gray-800">My Orders</h1>
+            </div>
+        </div>
+
+        <div class="flex-grow overflow-y-auto p-4 pb-20"> 
+
+            <h2 class="text-lg font-bold text-gray-800 mb-4">Past Meal Plans</h2>
+            
+            <div class="bg-white rounded-xl shadow-md border border-gray-200 mb-4 p-4">
+                <div class="flex justify-between items-center border-b pb-2 mb-2">
+                    <span class="text-sm font-bold text-primary-dark">Plan ID: #GYM-7DAYS-002</span>
+                    <span class="text-xs font-semibold bg-success-green text-white px-3 py-1 rounded-full">Completed</span>
+                </div>
+
+                <div class="flex justify-between items-center py-1">
+                    <p class="text-md text-gray-700 font-semibold">Duration:</p>
+                    <p class="text-md font-bold text-primary-dark">7 Days</p>
+                </div>
+                <div class="flex justify-between items-center py-1">
+                    <p class="text-md text-gray-700 font-semibold">Total Meals:</p>
+                    <p class="text-md font-bold text-primary-dark">21 items (3/day)</p>
+                </div>
+                <div class="flex justify-between items-center py-1 mb-2">
+                    <p class="text-md text-gray-700 font-semibold">Order Date:</p>
+                    <p class="text-md font-bold text-primary-dark">Oct 28, 2025</p>
+                </div>
+
+                <div class="border-t border-dashed pt-3 flex justify-between items-center">
+                    <p class="text-xl font-extrabold text-app-purple">Total: ₹3,150</p>
+                    <button class="px-4 py-2 bg-app-orange text-white text-sm font-semibold rounded-lg hover:bg-app-orange/90 transition-colors">
+                        Re-Order
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-md border border-gray-200 mb-4 p-4">
+                <div class="flex justify-between items-center border-b pb-2 mb-2">
+                    <span class="text-sm font-bold text-primary-dark">Plan ID: #GYM-3DAYS-007</span>
+                    <span class="text-xs font-semibold bg-app-purple text-white px-3 py-1 rounded-full">Delivered</span>
+                </div>
+
+                <div class="flex justify-between items-center py-1">
+                    <p class="text-md text-gray-700 font-semibold">Duration:</p>
+                    <p class="text-md font-bold text-primary-dark">3 Days</p>
+                </div>
+                <div class="flex justify-between items-center py-1">
+                    <p class="text-md text-gray-700 font-semibold">Total Meals:</p>
+                    <p class="text-md font-bold text-primary-dark">9 items (3/day)</p>
+                </div>
+                <div class="flex justify-between items-center py-1 mb-2">
+                    <p class="text-md text-gray-700 font-semibold">Order Date:</p>
+                    <p class="text-md font-bold text-primary-dark">Sep 15, 2025</p>
+                </div>
+
+                <div class="border-t border-dashed pt-3 flex justify-between items-center">
+                    <p class="text-xl font-extrabold text-app-purple">Total: ₹1,590</p>
+                    <button class="px-4 py-2 bg-app-orange text-white text-sm font-semibold rounded-lg hover:bg-app-orange/90 transition-colors">
+                        Re-Order
+                    </button>
+                </div>
+            </div>
+            
+            <p class="text-center text-sm text-gray-500 mt-6">End of order history.</p>
+            
+        </div>
+        
+        <div class="fixed bottom-0 z-20 w-full max-w-sm bg-white border-t border-gray-200 shadow-2xl">
+            <div class="flex justify-around items-center h-16">
+                <a href="./home.html" class="text-center text-gray-500 hover:text-app-purple transition duration-150">
+                    <svg class="w-6 h-6 mx-auto mb-1" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0h6m-6 0h-2M12 2v6m0 0v6m0-6h6m-6 0H6"/></svg>
+                    <span class="text-xs">HOME</span>
+                </a>
+                <a href="./Plans.html" class="text-center text-gray-500 hover:text-app-purple transition duration-150">
+                    <svg class="w-6 h-6 mx-auto mb-1" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2m-1 4l-3 3m0 0l-3-3m3 3V5"/></svg>
+                    <span class="text-xs">PLANS</span>
+                </a>
+                <a href="./Dashboard.html" class="text-center text-gray-500 hover:text-app-purple transition duration-150">
+                    <svg class="w-6 h-6 mx-auto mb-1" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21a9 9 0 01-9-9 9 9 0 019-9m0 18a9 9 0 009-9 9 9 0 00-9-9m0 18a9 9 0 01-9-9 9 9 0 019-9m-4 6v6m-4-6v6m8-6v6m-6-6h8v-2h-8v2z"/></svg>
+                    <span class="text-xs">DASHBOARD</span>
+                </a>
+                <a href="./Profile.html" class="text-center text-app-purple">
+                    <svg class="w-6 h-6 mx-auto mb-1" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                    <span class="text-xs font-semibold">PROFILE</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

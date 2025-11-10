@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Detail - Protein Power Bowl</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="./Assests/js/tailwind_config.js"></script> 
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Hide scrollbar for clean mobile view */
+        .scrollbar-hide::-webkit-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Custom color for 'Add to Plan' button (app-purple equivalent) */
+        .bg-add-plan {
+            background-color: #4F46E5; 
+        }
+        .hover\:bg-add-plan-dark:hover {
+            background-color: #4338CA;
+        }
+
+        /* Product Image Carousel Styling */
+        .carousel-item {
+            scroll-snap-align: start;
+            flex: 0 0 100%; 
+        }
+
+        /* Price Chip Style (Green color from the home screen) */
+        .price-chip {
+            background-color: #4CAF50; /* A vibrant green */
+            padding: 2px 8px;
+            border-radius: 6px;
+            display: inline-block;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body class="flex justify-center bg-gray-100 font-sans min-h-screen">
+
+    <div class="main-container bg-white flex flex-col w-full max-w-sm min-h-screen relative overflow-hidden shadow-2xl">
+
+        <!-- Fixed Header (Top Icons) -->
+        <div class="fixed top-0 z-20 w-full max-w-sm bg-white/70 backdrop-blur-sm p-3 flex justify-between items-center">
+            <a href="./home.html" class="p-2 bg-white rounded-full shadow-md hover:bg-gray-50 transition">
+                <svg class="w-6 h-6 text-gray-700" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
+            </a>
+            <div class="flex space-x-2">
+                <button class="p-2 bg-white rounded-full shadow-md hover:bg-gray-50 transition">
+                    <svg class="w-6 h-6 text-gray-700" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                </button>
+                <button class="p-2 bg-white rounded-full shadow-md hover:bg-gray-50 transition">
+                    <svg class="w-6 h-6 text-gray-700" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content Area (Scrollable) -->
+        <div class="pt-16 pb-20 flex-grow overflow-y-auto scrollbar-hide"> 
+            
+            <!-- Product Image Section (with Carousel) -->
+            <div id="product-carousel" class="relative w-full h-96 bg-gray-100 mb-4" data-carousel="static">
+                <div id="carousel-track" class="relative h-full overflow-hidden flex snap-x snap-mandatory scrollbar-hide">
+                    <!-- Image Item 1 -->
+                    <div class="carousel-item w-full flex-shrink-0 duration-700 ease-in-out relative">
+                        <img src="Assests/images/chicken.png" class="w-full h-full object-cover" alt="Herb Chicken Mighty Bowl">
+                        <!-- Floating Icons/Badges -->
+                        <div class="absolute bottom-4 left-4 p-2 bg-white rounded-full shadow-lg">
+                            <svg class="w-6 h-6 text-app-orange" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.636 18.364a9 9 0 010-12.728m12.728 0a9 9 0 010 12.728m-9.9-2.296l2.296-2.296m0 0l2.296 2.296m-2.296-2.296V10" /></svg>
+                        </div>
+                    </div>
+                    <!-- Image Item 2 -->
+                    <div class="carousel-item w-full flex-shrink-0 duration-700 ease-in-out relative">
+                        <img src="./Assests/images/chicken.png" class="w-full h-full object-cover" alt="Chicken Breast">
+                    </div>
+                </div>
+                <!-- Slider indicators -->
+                <div class="absolute z-10 flex space-x-3 -translate-x-1/2 bottom-3 left-1/2">
+                    <button type="button" class="w-2 h-2 rounded-full bg-white opacity-100" data-carousel-slide-to="0"></button>
+                    <button type="button" class="w-2 h-2 rounded-full bg-gray-300 opacity-50" data-carousel-slide-to="1"></button>
+                </div>
+            </div>
+
+            <!-- Product Details Section -->
+            <div class="p-4 bg-white">
+                
+                <!-- Out of Stock Warning -->
+                <div class="p-3 mb-4 rounded-lg bg-pink-100 border border-red-300 text-center">
+                    <p class="text-red-600 font-semibold mb-1">Current selection is **out of stock**</p>
+                    <p class="text-red-500 text-sm">Please try changing the selection.</p>
+                </div>
+
+                <!-- Product Title and Heart -->
+                <div class="flex justify-between items-start mb-2">
+                    <div>
+                        <div class="flex items-center space-x-1 text-green-600 text-sm font-semibold mb-1">
+                            <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM7.05 7.05a1 1 0 00-1.414 1.414L8.586 10l-2.95 2.95a1 1 0 001.414 1.414L10 11.414l2.95 2.95a1 1 0 001.414-1.414L11.414 10l2.95-2.95a1 1 0 00-1.414-1.414L10 8.586 7.05 7.05z" clip-rule="evenodd" /></svg>
+                            <span class="text-xs text-gray-500">4.5 (68915) |</span>
+                        </div>
+                        <h1 class="text-2xl font-bold text-primary-dark leading-snug">Herb Chicken Mighty Bowl [74g - High Protein]</h1>
+                    </div>
+                    <button class="flex-shrink-0 p-1 mt-1">
+                        <svg class="w-7 h-7 text-red-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 016.364 0L12 7.636l1.318-1.318a4.5 4.5 0 016.364 6.364L12 20.364l-7.682-7.682a4.5 4.5 0 010-6.364z" fill="red" opacity="0.1"/></svg>
+                    </button>
+                </div>
+                
+                <!-- Pricing and Offer -->
+                <div class="flex items-center space-x-3 mb-4">
+                    <span class="text-3xl font-extrabold text-primary-dark">₹299</span>
+                    <span class="text-sm text-gray-400 line-through">₹400</span>
+                    <span class="text-sm text-red-500 font-semibold">₹101 OFF</span>
+                </div>
+                
+                <!-- Variant Selection -->
+                <h3 class="text-sm font-semibold text-gray-600 mb-2">Variant: Classic Cold Coffee</h3>
+                <div class="flex space-x-3 mb-6">
+                    <div class="border-2 border-red-500 p-1 rounded-lg">
+                        <img src="./Assests/images/variant1.png" alt="Variant 1" class="w-16 h-16 object-cover rounded-md opacity-50 grayscale">
+                        <p class="text-xs text-red-500 text-center mt-1 font-semibold">Out of stock</p>
+                    </div>
+                    <div class="border-2 border-gray-300 p-1 rounded-lg">
+                        <img src="./Assests/images/variant2.png" alt="Variant 2" class="w-16 h-16 object-cover rounded-md opacity-50 grayscale">
+                        <p class="text-xs text-red-500 text-center mt-1 font-semibold">Out of stock</p>
+                    </div>
+                </div>
+
+                <!-- Highlights/Description Section (Cleaned up and formatted) -->
+                <div class="border-t border-gray-200 pt-4 mb-6">
+                    <h3 class="w-full flex justify-between items-center text-lg font-bold text-primary-dark pb-2">
+                        Highlights
+                    </h3>
+                    
+                    <div class="space-y-4 text-sm text-gray-700">
+                        
+                        <!-- Key Features -->
+                        <div class="flex items-start">
+                            <span class="w-1/3 text-gray-500 font-medium flex-shrink-0">Key Features</span>
+                            <p class="w-2/3">Wholesome bowl full of proteins, with a good mix of greens, seeds & toppings with delicious dressings!</p>
+                        </div>
+                        
+                        <!-- Nutritional Details (Structured and Cleaned) -->
+                        <div>
+                            <h4 class="text-sm font-bold text-primary-dark mb-1">Herb Grilled Chicken 200g Details</h4>
+                            <div class="text-xs text-gray-700 space-y-1 pl-1">
+                                <p><strong>Dressing:</strong> Garlic Yogurt | <strong>Base:</strong> Barley, Lettuce, Kale & Red Cabbage | <strong>Veggies:</strong> Bell Peppers, Olive, Jalapeno, Cucumber | <strong>Topping:</strong> Super Seed Mix.</p>
+                                <p><strong>Key Info:</strong> [High Protein, Grilled, Antioxidant] | <strong>915 Kcal</strong> | <strong>Protein:</strong> 74g | <strong>Carbs:</strong> 49g | <strong>Fat:</strong> 48g | <strong>Fiber:</strong> 9g</p>
+                            </div>
+                        </div>
+
+                        <!-- Dietary Preference -->
+                        <div class="flex items-start pt-2">
+                            <span class="w-1/3 text-gray-500 font-medium flex-shrink-0">Dietary Preference</span>
+                            <p class="w-2/3 font-semibold text-green-600">Non Veg (Contains Meat)</p>
+                        </div>
+
+                        <button class="text-app-orange font-semibold flex items-center justify-center pt-2">
+                            View more 
+                            <svg class="w-4 h-4 ml-1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Information Section (Collapsed) -->
+                <div class="border-t border-gray-200 pt-4">
+                    <button class="w-full flex justify-between items-center text-lg font-bold text-primary-dark">
+                        Information
+                        <svg class="w-5 h-5 text-gray-600" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
+                    </button>
+                </div>
+                
+            </div>
+            
+        </div>
+
+        <!-- Fixed Bottom Action Bar (Replaced buttons with Add to Plan) -->
+        <div class="fixed bottom-0 z-20 w-full max-w-sm p-3 bg-white border-t border-gray-200 shadow-2xl">
+            <button class="w-full py-3 px-4 rounded-full bg-add-plan text-white font-bold text-lg hover:bg-add-plan-dark transition duration-150 shadow-lg">
+                <svg class="w-5 h-5 mr-2 inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2m-1 4l-3 3m0 0l-3-3m3 3V5"/></svg>
+                Add to Plan
+            </button>
+        </div>
+
+    </div>
+    
+    <!-- Simple JS to enable Carousel/Slider functionality -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const track = document.getElementById('carousel-track');
+            const indicators = document.querySelectorAll('#product-carousel .absolute button');
+            const items = document.querySelectorAll('#carousel-track .carousel-item');
+            let currentIndex = 0;
+
+            if (!track || indicators.length === 0 || items.length === 0) return;
+
+            // Function to update the carousel state
+            function updateCarousel(index) {
+                // Scroll the track
+                track.scrollTo({
+                    left: index * track.offsetWidth,
+                    behavior: 'smooth'
+                });
+
+                // Update indicators
+                indicators.forEach((indicator, i) => {
+                    if (i === index) {
+                        indicator.classList.remove('bg-gray-300', 'opacity-50');
+                        indicator.classList.add('bg-white', 'opacity-100');
+                    } else {
+                        indicator.classList.remove('bg-white', 'opacity-100');
+                        indicator.classList.add('bg-gray-300', 'opacity-50');
+                    }
+                });
+                currentIndex = index;
+            }
+
+            // Indicator click handlers
+            indicators.forEach((indicator, index) => {
+                indicator.addEventListener('click', () => updateCarousel(index));
+            });
+            
+            // Initial render
+            updateCarousel(0); 
+
+            // Auto-advance logic (Optional)
+            setInterval(() => {
+                let nextIndex = (currentIndex + 1) % items.length;
+                updateCarousel(nextIndex);
+            }, 5000); 
+        });
+    </script>
+
+</body>
+</html>
